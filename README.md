@@ -102,6 +102,21 @@ Drug B molecular features ─┘
 The decoder runs real trained inference. It is not a precomputed lookup table of
 drug pairs.
 
+## Deployment
+
+The site is static and runs the model in the visitor's browser, so GitHub Pages
+serves it with no backend and nothing to pay for.
+
+**One manual step is required once.** The `Deploy to GitHub Pages` workflow
+cannot create the Pages site itself: the Actions token is refused with
+`Resource not accessible by integration`, because creating a Pages site needs
+administration rights the default token does not get. In the repository, open
+**Settings -> Pages** and set **Source** to **GitHub Actions**. Re-run the
+workflow and it will publish; every later push deploys automatically.
+
+The deploy job runs the browser parity suite before publishing, so a build whose
+scores disagree with Python is never served.
+
 ## Licence
 
 Source code: [MIT](LICENSE). Data: not MIT — see the licensing note above and
