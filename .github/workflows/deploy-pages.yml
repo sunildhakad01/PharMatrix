@@ -39,6 +39,10 @@ jobs:
       - name: Refuse to deploy if the browser disagrees with Python
         run: npx playwright test --trace off
       - uses: actions/configure-pages@v5
+        # Creates the Pages site on first run instead of failing when the
+        # repository has never had Pages turned on.
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
