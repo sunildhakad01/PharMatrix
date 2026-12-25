@@ -1,4 +1,14 @@
+import { existsSync } from 'node:fs';
+
 import { defineConfig } from '@playwright/test';
+
+// Prefer an explicitly configured browser, then one this machine already has,
+// and otherwise let Playwright use the build it downloaded. Checking for the
+// file rather than reading an env var means CI needs no override and a blank
+// variable cannot turn into an empty executablePath.
+const chromiumPath =
+  process.env.PLAYWRIGHT_CHROMIUM_PATH ||
+  (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -10,11 +20,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173/PharMatrix/',
     trace: 'off',
-    // Use the Chromium already on the machine. The bundled download expects a
-    // headless-shell build that is not present, and PLAYWRIGHT_CHROMIUM_PATH
-    // lets CI point at whichever binary the runner provides.
     launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH ?? '/opt/pw-browsers/chromium',
+      ...(chromiumPath ? { executablePath: chromiumPath } : {}),
       args: ['--headless=new', '--no-sandbox'],
     },
   },
