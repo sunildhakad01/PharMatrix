@@ -37,11 +37,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# torch-geometric is deliberately absent. It fails to import against torch 2.16
+# (torch_geometric.nn.pool.select.base calls torch.jit.script, which that torch
+# release no longer provides), so depending on it would either break the install
+# or pin torch backwards. The relational layer is implemented directly in torch
+# instead, which also keeps the message passing auditable - the whole project
+# turns on the adjacency containing exactly the intended edges.
 models = [
   "optuna>=3.6",
   "scikit-learn>=1.4",
   "torch>=2.2",
-  "torch-geometric>=2.5",
   "xgboost>=2.0",
 ]
 export = ["onnx>=1.16", "onnxruntime>=1.18"]
@@ -74,7 +79,7 @@ strict = true
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["rdkit.*", "torch_geometric.*", "xgboost.*", "optuna.*", "sklearn.*"]
+module = ["rdkit.*", "xgboost.*", "optuna.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -92,3 +97,4 @@ markers = [
 [[tool.mypy.overrides]]
 module = ["pharmatrix.molecular.features"]
 disable_error_code = ["attr-defined", "no-untyped-call"]
+
