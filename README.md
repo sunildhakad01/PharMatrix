@@ -14,21 +14,47 @@ pharmaceutical intelligence.
 
 ---
 
+**Live: <https://sunildhakad01.github.io/PharMatrix/>**
+
 ## Status
 
-Early development. This README records only what has actually been built and
-measured. Sections for benchmark results, screenshots and the live application
-appear once those exist — there are no placeholder metrics here by design.
+Under development. This README records only what has been built and measured.
+There are no placeholder metrics here by design.
 
 | Stage | State |
 | --- | --- |
 | Dataset selection and licence verification | Done |
-| Knowledge graph construction | In progress |
-| Molecular feature engineering | Verified feasible |
-| Baseline models | Not started |
-| Graph neural network | Not started |
-| Browser inference | Not started |
-| GitHub Pages deployment | Not started |
+| Knowledge graph construction | Done — 47,031 nodes, 1,162,248 licensed edges, 17 relations |
+| Molecular feature engineering | Done — 1,552 InChI parsed, 0 failures |
+| Baseline models | Done — see [docs/baseline_findings.md](docs/baseline_findings.md) |
+| Graph neural network | Done — see [docs/rgcn_findings.md](docs/rgcn_findings.md) |
+| Browser inference | Done — parity with Python verified in a real browser |
+| GitHub Pages deployment | Done |
+| Calibration and explainability | Not started |
+| Literature review and technical report | Not started |
+
+### Measured results
+
+Held-out AUROC, three seeds, mean ± standard deviation. Every figure is read
+from a results file, never written by hand.
+
+| Protocol | Negatives | R-GCN | Best baseline |
+| --- | --- | --- | --- |
+| Random pair | Degree-aware | **0.9621 ± 0.0017** | 0.9343 (random forest) |
+| Drug-disjoint | Degree-aware | 0.5767 ± 0.0214 | 0.5492 (molecular similarity) |
+
+Two results deserve emphasis over the headline number:
+
+- On the random-pair split with uniform negatives — the setting most often
+  reported in this literature — **drug degree alone reaches AUROC 0.9229**
+  against 0.9659 for the best feature model. Most of that headline needs no
+  biology at all.
+- **Generalisation to unseen drugs is unsolved here.** On the drug-disjoint
+  split, validation AUROC peaks within one or two epochs and then falls below
+  chance while training loss keeps improving, so early stopping returns a
+  near-initialisation model. The drug-disjoint figures above are not a trained
+  model's performance, and the interface flags any prediction involving a drug
+  outside the training set.
 
 ## Research question
 
