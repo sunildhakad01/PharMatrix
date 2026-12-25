@@ -18,7 +18,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173/PharMatrix/',
+    baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:4173/',
     trace: 'off',
     launchOptions: {
       ...(chromiumPath ? { executablePath: chromiumPath } : {}),
@@ -27,7 +27,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run preview -- --port 4173 --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173/PharMatrix/',
+    url: process.env.E2E_BASE_URL || 'http://127.0.0.1:4173/',
     reuseExistingServer: true,
     timeout: 120_000,
   },

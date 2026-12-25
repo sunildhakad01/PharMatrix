@@ -22,6 +22,13 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    # Set on the job, not on single steps. Pages serves the site under /<repo>/,
+    # and the preview server Playwright starts reads VITE_BASE itself: setting it
+    # only on the build step leaves that server on the root path while the tests
+    # request /<repo>/, so all six fail on 404s rather than on anything real.
+    env:
+      VITE_BASE: /${{ github.event.repository.name }}/
+      E2E_BASE_URL: http://127.0.0.1:4173/${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,8 +39,6 @@ jobs:
       - run: npm ci
       - name: Build
         run: npm run build
-        env:
-          VITE_BASE: /${{ github.event.repository.name }}/
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Refuse to deploy if the browser disagrees with Python

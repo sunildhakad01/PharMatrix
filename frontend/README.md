@@ -50,3 +50,19 @@ npm run e2e
 
 `npm run e2e` needs a Chromium binary; set `PLAYWRIGHT_CHROMIUM_PATH` if it is
 not at `/opt/pw-browsers/chromium`.
+
+## Base path
+
+The build defaults to the domain root. GitHub Pages serves the site under
+`/<repo>/`, so deployment sets `VITE_BASE=/PharMatrix/`.
+
+`VITE_BASE` is read by `vite preview` as well as by `vite build`. When running
+the e2e suite against a non-root build, set both, or the preview server will
+serve the root path while the tests request `/PharMatrix/`:
+
+```bash
+VITE_BASE=/PharMatrix/ E2E_BASE_URL=http://127.0.0.1:4173/PharMatrix/ npm run e2e
+```
+
+Because the path is a variable rather than a constant, moving to a host that
+serves from the root is a configuration change, not a rewrite.
