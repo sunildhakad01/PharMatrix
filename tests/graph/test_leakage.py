@@ -252,3 +252,64 @@ def test_no_positive_is_lost_without_being_accounted_for() -> None:
     split = drug_disjoint_split(positives, seed=0)
 
     assert split.observed_pairs() == canonicalise(positives)
+
+
+# --- negative population matching ------------------------------------------
+
+
+def test_must_touch_restricts_negatives_to_the_anchor_population() -> None:
+    positives = _pairs()
+    drugs = sorted({d for p in positives for d in p})
+    anchors = set(drugs[:10])
+
+    negatives = sample_negatives(positives, drugs, 100, seed=0, must_touch=anchors)
+
+    assert negatives.pairs
+    for pair in negatives.pairs:
+        assert any(d in anchors for d in pair)
+
+
+def test_degree_aware_must_touch_also_restricts() -> None:
+    positives = _pairs()
+    drugs = sorted({d for p in positives for d in p})
+    anchors = set(drugs[:10])
+
+    negatives = sample_negatives_degree_aware(positives, drugs, 100, seed=0, must_touch=anchors)
+
+    for pair in negatives.pairs:
+        assert any(d in anchors for d in pair)
+
+
+def test_drug_disjoint_negatives_match_the_positive_population() -> None:
+    """Every disjoint-fold positive touches an unseen drug; negatives must too.
+
+    Otherwise the classes differ by held-out membership rather than by
+    interaction, and training-degree features separate them backwards.
+    """
+    positives = _pairs()
+    split = drug_disjoint_split(positives, seed=0)
+    seen = training_drugs(split)
+    unseen_in_test = {d for p in split.test for d in p if d not in seen}
+    drugs = sorted({d for p in positives for d in p})
+
+    negatives = sample_negatives(
+        split.observed_pairs(), drugs, len(split.test), seed=1, must_touch=unseen_in_test
+    )
+
+    positive_rate = sum(1 for p in split.test if any(d in unseen_in_test for d in p)) / len(
+        split.test
+    )
+    negative_rate = sum(
+        1 for p in negatives.pairs if any(d in unseen_in_test for d in p)
+    ) / len(negatives.pairs)
+    assert positive_rate == 1.0
+    assert negative_rate == 1.0
+
+
+def test_must_touch_with_no_usable_anchor_reports_shortfall() -> None:
+    negatives = sample_negatives(
+        [("DB1", "DB2")], ["DB1", "DB2"], 10, seed=0, must_touch={"DB_absent"}
+    )
+
+    assert negatives.pairs == ()
+    assert negatives.shortfall == 10

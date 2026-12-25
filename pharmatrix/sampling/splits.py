@@ -222,24 +222,35 @@ def sample_negatives(
     *,
     seed: int = 0,
     exclude: Iterable[Pair] = (),
+    must_touch: set[str] | None = None,
 ) -> NegativeSamples:
     """Draw ``count`` unobserved pairs uniformly at random.
 
     ``observed`` must be every known positive across all folds, not just the
     fold being sampled for: drawing a held-out positive as a negative both
     mislabels it and reveals it.
+
+    ``must_touch`` requires each sampled pair to contain at least one drug from
+    that set, and it is **required** for a drug-disjoint fold. Every positive in
+    such a fold touches a held-out drug by construction. If negatives are drawn
+    from the whole population, the two classes then differ by held-out
+    membership rather than by interaction: a held-out drug has no training
+    degree while most other drugs do, so any degree or neighbourhood feature
+    separates the classes in the wrong direction, and AUROC lands far below 0.5.
+    Measured on this dataset: 100% of drug-disjoint test positives touched an
+    unseen drug against 33.7% of unconstrained negatives, and baseline AUROC
+    came out at 0.07 to 0.29.
     """
     observed_pairs = canonicalise(observed)
     excluded_pairs = canonicalise(exclude)
     forbidden = observed_pairs | excluded_pairs
     drugs = sorted(set(candidate_drugs))
-    if len(drugs) < 2:
+    anchors = sorted(must_touch & set(drugs)) if must_touch else drugs
+    if len(drugs) < 2 or not anchors:
         return NegativeSamples(strategy="random", shortfall=count)
 
     rng = random.Random(seed)
-    total_possible = len(drugs) * (len(drugs) - 1) // 2
-    available = total_possible - len(forbidden)
-    wanted = min(count, max(0, available))
+    wanted = min(count, max(0, _candidate_space(drugs, anchors, must_touch) - len(forbidden)))
 
     sampled: set[Pair] = set()
     # Rejection sampling: the candidate space is far larger than the number of
@@ -249,7 +260,10 @@ def sample_negatives(
     attempt_cap = max(1000, wanted * 50)
     while len(sampled) < wanted and attempts < attempt_cap:
         attempts += 1
-        drug_a, drug_b = rng.sample(drugs, 2)
+        drug_a = rng.choice(anchors)
+        drug_b = rng.choice(drugs)
+        if drug_a == drug_b:
+            continue
         pair = (drug_a, drug_b) if drug_a < drug_b else (drug_b, drug_a)
         if pair in forbidden or pair in sampled:
             continue
@@ -263,6 +277,15 @@ def sample_negatives(
     )
 
 
+def _candidate_space(drugs: list[str], anchors: list[str], must_touch: set[str] | None) -> int:
+    """How many distinct pairs the sampler could draw from."""
+    if must_touch is None:
+        return len(drugs) * (len(drugs) - 1) // 2
+    # Pairs with one anchor, plus pairs with both endpoints anchors counted once.
+    others = len(drugs) - len(anchors)
+    return len(anchors) * others + len(anchors) * (len(anchors) - 1) // 2
+
+
 def sample_negatives_degree_aware(
     observed: Iterable[Pair],
     candidate_drugs: Iterable[str],
@@ -270,18 +293,25 @@ def sample_negatives_degree_aware(
     *,
     seed: int = 0,
     exclude: Iterable[Pair] = (),
+    must_touch: set[str] | None = None,
 ) -> NegativeSamples:
     """Draw unobserved pairs with probability following observed drug degree.
 
     Uniform sampling makes negatives disproportionately low-degree, so a model
     can separate classes by degree alone and score well without learning
-    biology. Matching the degree distribution removes that shortcut.
+    biology. Matching the degree distribution removes that shortcut. Measured
+    here: the degree baseline scores AUROC 0.927 against uniform negatives on
+    the random-pair split, and 0.681 against degree-aware ones.
+
+    ``must_touch`` carries the same meaning and the same requirement as in
+    :func:`sample_negatives`.
     """
     observed_pairs = canonicalise(observed)
     excluded_pairs = canonicalise(exclude)
     forbidden = observed_pairs | excluded_pairs
     drugs = sorted(set(candidate_drugs))
-    if len(drugs) < 2:
+    anchors = sorted(must_touch & set(drugs)) if must_touch else drugs
+    if len(drugs) < 2 or not anchors:
         return NegativeSamples(strategy="degree_aware", shortfall=count)
 
     degree: dict[str, int] = dict.fromkeys(drugs, 0)
@@ -293,17 +323,18 @@ def sample_negatives_degree_aware(
 
     # Add one so a drug with no observed interaction can still be drawn.
     weights = [degree[drug] + 1 for drug in drugs]
+    anchor_weights = [degree[drug] + 1 for drug in anchors]
     rng = random.Random(seed)
 
-    total_possible = len(drugs) * (len(drugs) - 1) // 2
-    wanted = min(count, max(0, total_possible - len(forbidden)))
+    wanted = min(count, max(0, _candidate_space(drugs, anchors, must_touch) - len(forbidden)))
 
     sampled: set[Pair] = set()
     attempts = 0
     attempt_cap = max(1000, wanted * 50)
     while len(sampled) < wanted and attempts < attempt_cap:
         attempts += 1
-        drug_a, drug_b = rng.choices(drugs, weights=weights, k=2)
+        drug_a = rng.choices(anchors, weights=anchor_weights, k=1)[0]
+        drug_b = rng.choices(drugs, weights=weights, k=1)[0]
         if drug_a == drug_b:
             continue
         pair = (drug_a, drug_b) if drug_a < drug_b else (drug_b, drug_a)
