@@ -84,3 +84,11 @@ markers = [
   "slow: needs the full Hetionet archive or a training run",
   "network: downloads from an external data source",
 ]
+
+# RDKit ships incomplete inline annotations: mypy resolves rdkit.Chem.Descriptors
+# but cannot see its dynamically registered descriptor functions, and several
+# factory functions are untyped. The calls are exercised by tests/unit, so the
+# exception is scoped to this one module rather than relaxed globally.
+[[tool.mypy.overrides]]
+module = ["pharmatrix.molecular.features"]
+disable_error_code = ["attr-defined", "no-untyped-call"]

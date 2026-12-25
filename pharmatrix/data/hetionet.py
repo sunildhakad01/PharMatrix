@@ -16,9 +16,10 @@ from __future__ import annotations
 import bz2
 import json
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 # Licences under which a resource may be redistributed inside a public,
 # non-commercial research bundle. Hetionet writes these strings verbatim.
@@ -143,9 +144,12 @@ def load_hetnet(path: str | Path) -> Hetnet:
     licence bookkeeping for no real gain.
     """
     path = Path(path)
-    opener = bz2.open if path.suffix == ".bz2" else open
-    with opener(path, "rt") as handle:  # type: ignore[operator]
-        document: dict[str, Any] = json.load(handle)
+    if path.suffix == ".bz2":
+        with bz2.open(path, "rt", encoding="utf-8") as handle:
+            document: dict[str, Any] = json.load(handle)
+    else:
+        with path.open(encoding="utf-8") as handle:
+            document = json.load(handle)
 
     nodes = [_parse_node(raw) for raw in document["nodes"]]
     edges = [_parse_edge(raw) for raw in document["edges"]]
@@ -171,7 +175,7 @@ def _parse_node(raw: dict[str, Any]) -> Node:
 
 def _edge_provenance(data: dict[str, Any]) -> str:
     """Hetionet writes a single ``source`` or a list under ``sources``."""
-    if "source" in data and data["source"]:
+    if data.get("source"):
         return str(data["source"])
     sources = data.get("sources") or []
     return "|".join(str(s) for s in sources)
