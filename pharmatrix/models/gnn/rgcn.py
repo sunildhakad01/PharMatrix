@@ -34,6 +34,10 @@ class RGCNConfig:
     num_relations: int
     feature_dim: int
     hidden_dim: int = 128
+    #: Width of the learned per-node embedding. Set to 0 to remove it, which
+    #: forces the encoder to rely on molecular features and graph structure.
+    #: A learned table cannot transfer to a drug held out of training: its row
+    #: stays at initialisation, so the inductive setting needs this at 0.
     embedding_dim: int = 64
     num_layers: int = 2
     num_bases: int = 16
@@ -79,11 +83,18 @@ class RelationalLayer(nn.Module):
         weights = torch.einsum("rb,bio->rio", self.coefficients, self.bases)
 
         source, target = edge_index[0], edge_index[1]
-        # Transform each source node by its edge's relation weight.
-        messages = torch.bmm(x[source].unsqueeze(1), weights[edge_type]).squeeze(1)
-
         out = torch.zeros(x.size(0), weights.size(2), dtype=x.dtype, device=x.device)
-        out.index_add_(0, target, messages)
+
+        # One dense matmul per relation. Gathering a weight matrix per edge
+        # instead (weights[edge_type]) would materialise E x in_dim x out_dim
+        # floats, which is about 4 GB for this graph's 350k edges and was enough
+        # to have the kernel kill the first training run.
+        for relation in range(self.num_relations):
+            selected = (edge_type == relation).nonzero(as_tuple=True)[0]
+            if selected.numel() == 0:
+                continue
+            messages = x[source[selected]] @ weights[relation]
+            out.index_add_(0, target[selected], messages)
 
         # Mean aggregation. Sum would let a hub dominate purely by degree, and
         # degree is already shown to be a shortcut on this dataset.
@@ -107,7 +118,11 @@ class RGCNEncoder(nn.Module):
     def __init__(self, config: RGCNConfig) -> None:
         super().__init__()
         self.config = config
-        self.embedding = nn.Embedding(config.num_nodes, config.embedding_dim)
+        self.embedding = (
+            nn.Embedding(config.num_nodes, config.embedding_dim)
+            if config.embedding_dim > 0
+            else None
+        )
         # +1 for the feature-present mask column.
         in_dim = config.embedding_dim + config.feature_dim + 1
 
@@ -119,7 +134,8 @@ class RGCNEncoder(nn.Module):
             ]
         )
         self.dropout = nn.Dropout(config.dropout)
-        nn.init.xavier_uniform_(self.embedding.weight)
+        if self.embedding is not None:
+            nn.init.xavier_uniform_(self.embedding.weight)
 
     def forward(
         self,
@@ -128,15 +144,13 @@ class RGCNEncoder(nn.Module):
         edge_index: Tensor,
         edge_type: Tensor,
     ) -> Tensor:
-        node_ids = torch.arange(node_features.size(0), device=node_features.device)
-        x = torch.cat(
-            [
-                self.embedding(node_ids),
-                node_features,
-                feature_mask.unsqueeze(1).to(node_features),
-            ],
-            dim=1,
-        )
+        blocks: list[Tensor] = []
+        if self.embedding is not None:
+            node_ids = torch.arange(node_features.size(0), device=node_features.device)
+            blocks.append(self.embedding(node_ids))
+        blocks.append(node_features)
+        blocks.append(feature_mask.unsqueeze(1).to(node_features))
+        x = torch.cat(blocks, dim=1)
         for position, layer in enumerate(self.layers):
             x = layer(x, edge_index, edge_type)
             if position < len(self.layers) - 1:

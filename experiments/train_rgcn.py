@@ -86,6 +86,17 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, default=1)
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--hidden-dim", type=int, default=64)
+    parser.add_argument(
+        "--embedding-dim",
+        type=int,
+        default=32,
+        help="Width of the learned per-node embedding; 0 removes it.",
+    )
+    parser.add_argument(
+        "--protocols",
+        nargs="+",
+        default=["random_pair", "drug_disjoint"],
+    )
     parser.add_argument("--output", type=Path, default=Path("reports/rgcn_results.json"))
     args = parser.parse_args()
 
@@ -113,10 +124,11 @@ def main() -> None:
     records: list[dict[str, object]] = []
 
     for seed in range(args.seeds):
-        for split in (
+        candidates = (
             random_pair_split(positives, seed=seed),
             drug_disjoint_split(positives, seed=seed),
-        ):
+        )
+        for split in (s for s in candidates if s.protocol in args.protocols):
             for strategy in ("uniform", "degree_aware"):
                 print(f"  seed {seed} | {split.protocol} | {strategy}")
                 train_negatives, validation_negatives, test_negatives = negatives_for(
@@ -155,7 +167,9 @@ def main() -> None:
                     ]
                 )[: test_pairs.size(1)]
 
-                model = make_model(tensors, hidden_dim=args.hidden_dim)
+                model = make_model(
+                    tensors, hidden_dim=args.hidden_dim, embedding_dim=args.embedding_dim
+                )
                 result = train(
                     model,
                     tensors,
@@ -174,7 +188,8 @@ def main() -> None:
                 )
                 records.append(
                     {
-                        "model": "rgcn",
+                        "model": "rgcn" if args.embedding_dim else "rgcn_no_embedding",
+                        "embedding_dim": args.embedding_dim,
                         "protocol": split.protocol,
                         "negative_sampling": strategy,
                         "seed": seed,
