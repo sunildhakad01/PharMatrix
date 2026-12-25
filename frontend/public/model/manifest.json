@@ -1,0 +1,9 @@
+{
+  "num_drugs": 1552,
+  "embedding_dim": 64,
+  "decoder_parameters": 10369,
+  "max_absolute_difference": 1.9073486328125e-06,
+  "embedding_checksum": "202a4b070629f24b",
+  "drug_order_checksum": "670c9626f3f079f4",
+  "parity_tolerance": 1e-05
+}

@@ -1,0 +1,246 @@
+:root {
+  --ink: #16201c;
+  --ink-soft: #55635c;
+  --paper: #f7f6f2;
+  --card: #ffffff;
+  --line: #d9dcd6;
+  --accent: #2f6d5a;
+  --warn-bg: #fdf4e3;
+  --warn-line: #d9a441;
+  --warn-ink: #6d4f14;
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8ece9;
+    --ink-soft: #9fada7;
+    --paper: #121714;
+    --card: #19201d;
+    --line: #2b342f;
+    --accent: #6cc0a4;
+    --warn-bg: #2a2317;
+    --warn-line: #a8802f;
+    --warn-ink: #e6c986;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.app {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.app__header h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.015em;
+}
+
+.app__tagline {
+  margin: 0.2rem 0 1.5rem;
+  color: var(--ink-soft);
+}
+
+.disclaimer {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  color: var(--warn-ink);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.app__error {
+  background: #fdecea;
+  border: 1px solid #d93025;
+  border-radius: var(--radius);
+  color: #8c1d16;
+  padding: 0.9rem 1.1rem;
+}
+
+.app__status,
+.prediction,
+.app__ranked {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.app__status h2,
+.app__ranked h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.app__status p {
+  margin: 0 0 0.5rem;
+}
+
+.app__pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.picker {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+
+.picker__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.picker__search,
+.picker__select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.45rem 0.55rem;
+  font: inherit;
+}
+
+.picker__select {
+  margin-top: 0.5rem;
+}
+
+.picker__count {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.app__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+button {
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+}
+
+button:disabled {
+  background: var(--line);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.prediction__pair {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.score-bar {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.score-bar__track {
+  background: var(--line);
+  border-radius: 999px;
+  flex: 1;
+  height: 0.6rem;
+  overflow: hidden;
+}
+
+.score-bar__fill {
+  background: var(--accent);
+  height: 100%;
+}
+
+.score-bar__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  min-width: 4rem;
+  text-align: right;
+}
+
+.prediction__warning {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  border-radius: 6px;
+  color: var(--warn-ink);
+  margin: 0.9rem 0;
+  padding: 0.7rem 0.9rem;
+}
+
+.prediction__provenance {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 1rem 0 0.75rem;
+  font-size: 0.92rem;
+}
+
+.prediction__provenance dt {
+  color: var(--ink-soft);
+}
+
+.prediction__provenance dd {
+  margin: 0;
+}
+
+.prediction__note,
+.app__ranked-note {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}
+
+.ranked-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.ranked-list__item {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(10rem, 18rem) 1fr;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.app__footer {
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  padding-top: 1rem;
+}

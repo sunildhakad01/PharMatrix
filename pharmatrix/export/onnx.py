@@ -87,6 +87,10 @@ def export_decoder(decoder: SymmetricDecoder, embedding_dim: int, destination: P
             "logit": {0: "pairs"},
         },
         opset_version=17,
+        # Keep the weights inside the .onnx file. ONNX Runtime Web has to be
+        # told explicitly where a sidecar .onnx.data lives, and a second fetch
+        # is one more thing to get wrong on a static host for the sake of 41 KB.
+        external_data=False,
     )
 
 
