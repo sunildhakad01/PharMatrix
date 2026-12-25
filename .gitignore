@@ -1,0 +1,44 @@
+# Raw and intermediate biomedical data is never committed. Licences differ by
+# source and some of it may not be redistributed at all; see docs/data_licensing.md.
+data/raw/
+data/interim/
+data/processed/
+*.sql
+*.sql.gz
+*.dump
+*.sdf
+*.sdf.gz
+
+# Large model artifacts live in GitHub Releases, not in git history.
+artifacts/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+mlruns/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+playwright-report/
+test-results/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
