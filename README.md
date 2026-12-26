@@ -35,6 +35,17 @@ There are no placeholder metrics here by design.
 | Explainability | Done — see [docs/explainability_findings.md](docs/explainability_findings.md) |
 | Technical report | Done — [docs/technical_report.md](docs/technical_report.md), generated from the results files |
 
+### Running an experiment
+
+```
+python -m experiments.train_rgcn --data-root data --config configs/research.yaml
+```
+
+`configs/lightweight.yaml` is the fast profile for checking a change runs;
+`configs/research.yaml` is the sweep behind the published tables. Flags override
+a profile, and an unknown key in one is an error rather than something quietly
+ignored.
+
 ### Measured results
 
 Held-out AUROC, three seeds, mean ± standard deviation. Every figure is read

@@ -1,0 +1,10 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/sunildhakad01/PharMatrix/security/advisories/new
+    about: Report privately rather than in a public issue.
+  - name: Is this medical advice?
+    url: https://github.com/sunildhakad01/PharMatrix#readme
+    about: >-
+      No. PharMatrix produces computational hypotheses, not clinical
+      interaction assessments, and must not inform medication decisions.

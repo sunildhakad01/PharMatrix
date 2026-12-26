@@ -1,0 +1,40 @@
+name: Scientific concern
+description: A result, method or claim that you think is wrong or overstated.
+labels: [science]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Concerns about methodology are welcome and are not treated as
+        complaints. If you think a number is inflated, a split leaks, or a claim
+        outruns its evidence, that is exactly what this project wants to hear.
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim you are questioning
+      description: Quote it, and say where it appears (file, section, or the interface).
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Why you think it is wrong
+      description: >-
+        Your reasoning. If you have a reference, include it; if you have a
+        counter-measurement, even better.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of concern is this
+      options:
+        - Data leakage between splits
+        - Evaluation or sampling design
+        - A claim that outruns the evidence
+        - Label quality or provenance
+        - Licensing or redistribution
+        - Interpretation of a result
+        - Other
+    validations:
+      required: true

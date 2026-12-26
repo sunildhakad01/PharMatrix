@@ -1,0 +1,19 @@
+# The profile behind the published tables.
+#
+# Three seeds across both splits and both negative samplers: the full 4-way
+# sweep in docs/rgcn_findings.md and the technical report. Degree-aware
+# negatives are not optional here — with uniform negatives, drug degree alone
+# reaches AUROC 0.9229, so a sweep without them measures popularity.
+#
+# This is the slow profile. Expect hours rather than minutes.
+name: research
+seeds: 3
+epochs: 120
+hidden_dim: 64
+embedding_dim: 32
+protocols:
+  - random_pair
+  - drug_disjoint
+negative_sampling:
+  - uniform
+  - degree_aware

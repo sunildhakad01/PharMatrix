@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: If you use PharMatrix in your research, please cite it.
+title: "PharMatrix: A Heterogeneous Biomedical Knowledge Graph and Graph Neural Network Framework for Drug-Drug Interaction Prediction"
+abstract: >-
+  PharMatrix predicts drug-drug interactions by link prediction over a
+  heterogeneous biomedical knowledge graph built from the redistributable subset
+  of Hetionet, with labels from DrugCentral class-level rules. The trained model
+  runs entirely in the browser through ONNX Runtime Web. The project reports
+  degree-only baselines, drug-disjoint evaluation, calibration and base-rate
+  correction, and an audit showing that retrieved graph evidence does not
+  explain the model's scores.
+type: software
+authors:
+  - family-names: Dhakad
+    given-names: Sunil
+repository-code: https://github.com/sunildhakad01/PharMatrix
+url: https://sunildhakad01.github.io/PharMatrix/
+license: MIT
+version: 0.1.0
+keywords:
+  - drug-drug interaction
+  - knowledge graph
+  - graph neural network
+  - link prediction
+  - biomedical informatics

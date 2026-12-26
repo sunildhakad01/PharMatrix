@@ -1,0 +1,19 @@
+# A fast profile for checking that a change runs end to end.
+#
+# One seed and the embedding-free model, which is the variant that ships: 55,105
+# parameters against 1,578,529. Results from this profile are for smoke-testing,
+# not for reporting — one seed gives no spread, and the published tables use
+# three.
+#
+# It also stops well short of convergence: validation AUROC is still improving
+# when the epoch cap is reached, so this profile scores materially below the
+# shipped model. That is deliberate, not a bug to fix by raising epochs here.
+name: lightweight
+seeds: 1
+epochs: 40
+hidden_dim: 64
+embedding_dim: 0
+protocols:
+  - random_pair
+negative_sampling:
+  - degree_aware
