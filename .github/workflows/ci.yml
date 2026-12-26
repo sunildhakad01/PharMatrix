@@ -30,6 +30,8 @@ jobs:
         run: mypy
       - name: Tests
         run: pytest -q
+      - name: Report is in step with the results files
+        run: python scripts/build_report.py --check
 
   frontend:
     runs-on: ubuntu-latest

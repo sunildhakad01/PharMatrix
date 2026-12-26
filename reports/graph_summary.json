@@ -1,0 +1,26 @@
+{
+  "total_nodes": 47031,
+  "total_edges": 2250197,
+  "total_relations": 24,
+  "licensed_edges": 1162248,
+  "licensed_relations": 17,
+  "licensed_edge_fraction": 0.5165094433954005,
+  "node_kinds": {
+    "Anatomy": 402,
+    "Biological Process": 11381,
+    "Cellular Component": 1391,
+    "Compound": 1552,
+    "Disease": 137,
+    "Gene": 20945,
+    "Molecular Function": 2884,
+    "Pathway": 1822,
+    "Pharmacologic Class": 345,
+    "Side Effect": 5734,
+    "Symptom": 438
+  },
+  "num_compounds": 1552,
+  "inchi_parsed": 1552,
+  "inchi_failed": 0,
+  "labelled_pairs": 16864,
+  "labelled_drugs": 833
+}

@@ -33,7 +33,7 @@ There are no placeholder metrics here by design.
 | Calibration | Done — see [docs/calibration_findings.md](docs/calibration_findings.md) |
 | Literature review | Done — see [docs/research_and_literature_review.md](docs/research_and_literature_review.md) |
 | Explainability | Done — see [docs/explainability_findings.md](docs/explainability_findings.md) |
-| Technical report | Not started |
+| Technical report | Done — [docs/technical_report.md](docs/technical_report.md), generated from the results files |
 
 ### Measured results
 
