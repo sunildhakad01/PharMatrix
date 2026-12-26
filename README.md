@@ -30,8 +30,10 @@ There are no placeholder metrics here by design.
 | Graph neural network | Done — see [docs/rgcn_findings.md](docs/rgcn_findings.md) |
 | Browser inference | Done — parity with Python verified in a real browser |
 | GitHub Pages deployment | Done |
-| Calibration and explainability | Not started |
-| Literature review and technical report | Not started |
+| Calibration | Done — see [docs/calibration_findings.md](docs/calibration_findings.md) |
+| Literature review | Done — see [docs/research_and_literature_review.md](docs/research_and_literature_review.md) |
+| Explainability | Not started |
+| Technical report | Not started |
 
 ### Measured results
 
@@ -43,7 +45,7 @@ from a results file, never written by hand.
 | Random pair | Degree-aware | **0.9621 ± 0.0017** | 0.9343 (random forest) |
 | Drug-disjoint | Degree-aware | 0.5767 ± 0.0214 | 0.5492 (molecular similarity) |
 
-Two results deserve emphasis over the headline number:
+Three results deserve emphasis over the headline number:
 
 - On the random-pair split with uniform negatives — the setting most often
   reported in this literature — **drug degree alone reaches AUROC 0.9229**
