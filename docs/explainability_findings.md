@@ -94,8 +94,9 @@ its position in `drugs.json`, which lists all 1,552 Hetionet compounds. The
 indices disagreed, so every panel reported some other drug's neighbours — and
 because a wrong neighbour list looks exactly like a right one, nothing appeared
 broken. It surfaced only because a screenshot claimed aspirin and apixaban share
-nothing, which is false: they share CYP2C9 and several bleeding-related side
-effects.
+nothing, which is false: they share CYP2C8 (Entrez 1558) and several
+bleeding-related side effects, among them haematemesis, melaena and
+gastrointestinal haemorrhage.
 
 The embeddings loader already guards against precisely this, with a comment
 saying that a mismatched drug order would score every pair wrongly while looking
