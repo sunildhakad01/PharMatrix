@@ -178,3 +178,32 @@ def test_export_header_counts_match_the_blob(tmp_path: Path) -> None:
     header = json.loads(result.header.read_text())
     expected = (header["num_drugs"] + 1) * 4 + header["num_entries"] * 5
     assert result.blob_bytes == expected
+
+
+def test_export_uses_readable_names_and_falls_back_to_identifiers(tmp_path: Path) -> None:
+    """A reader must not be shown "C0017181" where "haemorrhage" is meant."""
+    index = EvidenceIndex(_graph())
+    result = export_evidence(
+        index,
+        ["A", "B", "C", "D", "E"],
+        tmp_path,
+        names={("Side Effect", "S0"): "Gastrointestinal haemorrhage"},
+    )
+    names = {n["name"] for n in json.loads(result.header.read_text())["neighbours"]}
+    assert "Gastrointestinal haemorrhage" in names
+    # G0 has no mapping, so its identifier survives rather than becoming blank.
+    assert "G0" in names
+
+
+def test_export_covers_every_drug_it_is_given(tmp_path: Path) -> None:
+    """The browser indexes by position, so the table must span the full order.
+
+    A table built over a shorter drug list still indexes cleanly and silently
+    returns another drug's neighbours; that shipped once.
+    """
+    index = EvidenceIndex(_graph())
+    order = ["A", "B", "C", "D", "E"]
+    result = export_evidence(index, order, tmp_path)
+    assert result.num_drugs == len(order)
+    header = json.loads(result.header.read_text())
+    assert header["num_drugs"] == len(order)

@@ -36,6 +36,14 @@ export class EvidenceTable {
     private readonly order: readonly string[],
     blob: ArrayBuffer,
   ) {
+    // Same guard as the embeddings loader, and for the same reason: a table
+    // built over a different drug list still indexes cleanly and silently
+    // reports another drug's neighbours.
+    if (header.num_drugs !== order.length) {
+      throw new Error(
+        `evidence.json covers ${header.num_drugs} drugs but the drug order has ${order.length}`,
+      );
+    }
     const drugs = header.num_drugs;
     const entries = header.num_entries;
     const expected = (drugs + 1) * 4 + entries * 4 + entries;

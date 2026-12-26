@@ -40,6 +40,7 @@ def export_evidence(
     *,
     min_shared: int = 2,
     spearman_vs_model: float | None = None,
+    names: dict[tuple[str, str], str] | None = None,
 ) -> EvidenceExport:
     """Write the drug-to-neighbour table for the given drugs.
 
@@ -49,6 +50,11 @@ def export_evidence(
     ``spearman_vs_model`` travels with the tables so the interface can state how
     weakly this evidence tracks the model without a number written into the
     page. It comes from :mod:`experiments.explain_audit`.
+
+    ``names`` maps (kind, identifier) to a human-readable label. Hetionet keys
+    side effects by UMLS CUI and genes by Entrez id, so without it the interface
+    shows a reader "C0017181" where it means "gastrointestinal haemorrhage".
+    Identifiers are kept as a fallback rather than being dropped.
     """
     adjacency = {drug: index._adjacency.get(drug, {}) for drug in drugs}
 
@@ -94,7 +100,7 @@ def export_evidence(
                 "neighbours": [
                     {
                         "kind": kind,
-                        "name": index.graph.identifiers_by_kind[kind][slot],
+                        "name": _label(index, kind, slot, names),
                         "degree": counts[kind, slot],
                     }
                     for kind, slot in kept
@@ -112,3 +118,16 @@ def export_evidence(
         num_entries=len(neighbour_ids),
         blob_bytes=len(payload),
     )
+
+
+def _label(
+    index: EvidenceIndex,
+    kind: str,
+    slot: int,
+    names: dict[tuple[str, str], str] | None,
+) -> str:
+    """A readable name where one exists, else the raw identifier."""
+    identifier = index.graph.identifiers_by_kind[kind][slot]
+    if names is None:
+        return identifier
+    return names.get((kind, identifier), identifier)

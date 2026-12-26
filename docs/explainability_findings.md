@@ -79,7 +79,7 @@ that holds even though the mechanism does not explain the score.
 The interface presents it on those terms, and states the 0.076 figure rather
 than hiding it.
 
-## A bug worth recording
+## Two bugs worth recording
 
 The first implementation keyed each drug's neighbourhood by node slot alone.
 Node indices in this graph are **per kind**, so Gene slot 0 and Side Effect slot
@@ -87,6 +87,25 @@ Node indices in this graph are **per kind**, so Gene slot 0 and Side Effect slot
 other — drugs lost real neighbours from their evidence. A test comparing a
 fixture where a gene and a side effect shared an index caught it. The key is now
 `(kind, slot)`.
+
+The second shipped, briefly, and is the more instructive. The evidence table was
+built over the 833 drugs that carry labels, while the browser looks a drug up by
+its position in `drugs.json`, which lists all 1,552 Hetionet compounds. The
+indices disagreed, so every panel reported some other drug's neighbours — and
+because a wrong neighbour list looks exactly like a right one, nothing appeared
+broken. It surfaced only because a screenshot claimed aspirin and apixaban share
+nothing, which is false: they share CYP2C9 and several bleeding-related side
+effects.
+
+The embeddings loader already guards against precisely this, with a comment
+saying that a mismatched drug order would score every pair wrongly while looking
+fine. The guard was not reproduced for evidence. It is now, in both places: the
+export is built over `drugs.json`'s order, and the reader refuses a table whose
+drug count disagrees with the order it was handed.
+
+The first version of the end-to-end test passed throughout, because it checked
+the wording of the caveat and not whether the evidence was right. It now asserts
+that a pair known to share biology shows some.
 
 ## Not done
 

@@ -116,4 +116,17 @@ test('graph evidence is never presented as the reason for the score', async ({ p
 
   // The stated correlation comes from the exported audit, not from the page.
   expect(text).toMatch(/0\.\d{3}/);
+
+  // Aspirin and apixaban share CYP2C9 and several bleeding-related side
+  // effects. An empty panel here means the evidence table and the drug order
+  // disagree: a table built over a different drug list still indexes cleanly
+  // and returns another drug's neighbours. That shipped once, and the earlier
+  // version of this test did not catch it.
+  await expect(page.getByTestId('evidence-empty')).toHaveCount(0);
+  const items = page.locator('.evidence__item');
+  expect(await items.count()).toBeGreaterThan(0);
+
+  // Names must be readable, not raw UMLS CUIs or Entrez ids.
+  const first = (await items.first().innerText()).trim();
+  expect(first).not.toMatch(/^C\d{7}\b/);
 });
