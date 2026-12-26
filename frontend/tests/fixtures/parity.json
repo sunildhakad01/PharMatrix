@@ -1,6 +1,6 @@
 {
   "tolerance": 0.0001,
-  "embedding_checksum": "202a4b070629f24b",
+  "embedding_checksum": "385c5e08806c7a22",
   "drug_order_checksum": "670c9626f3f079f4",
   "pairs": [
     {
@@ -8,96 +8,96 @@
       "right": "DB01030",
       "leftName": "Dihydrocodeine",
       "rightName": "Topotecan",
-      "logit": -2.2581591606140137,
-      "score": 0.09464799612760544
+      "logit": -2.939634084701538,
+      "score": 0.050228726118803024
     },
     {
       "left": "DB00872",
       "right": "DB00530",
       "leftName": "Conivaptan",
       "rightName": "Erlotinib",
-      "logit": 1.2886734008789062,
-      "score": 0.783922553062439
+      "logit": 0.7876056432723999,
+      "score": 0.6873169541358948
     },
     {
       "left": "DB00577",
       "right": "DB00216",
       "leftName": "Valaciclovir",
       "rightName": "Eletriptan",
-      "logit": -3.8974392414093018,
-      "score": 0.01989016681909561
+      "logit": -3.9797043800354004,
+      "score": 0.01834821328520775
     },
     {
       "left": "DB00263",
       "right": "DB00187",
       "leftName": "Sulfisoxazole",
       "rightName": "Esmolol",
-      "logit": -4.031895637512207,
-      "score": 0.01743142306804657
+      "logit": -2.2392561435699463,
+      "score": 0.09628024697303772
     },
     {
       "left": "DB00395",
       "right": "DB01336",
       "leftName": "Carisoprodol",
       "rightName": "Metocurine",
-      "logit": -29.71038818359375,
-      "score": 1.2500931008668087e-13
+      "logit": -22.10369110107422,
+      "score": 2.5147156579308216e-10
     },
     {
       "left": "DB01044",
       "right": "DB06204",
       "leftName": "Gatifloxacin",
       "rightName": "Tapentadol",
-      "logit": -6.729284763336182,
-      "score": 0.0011939604301005602
+      "logit": -4.068613529205322,
+      "score": 0.016813553869724274
     },
     {
       "left": "DB00862",
       "right": "DB00998",
       "leftName": "Vardenafil",
       "rightName": "Frovatriptan",
-      "logit": -5.603336811065674,
-      "score": 0.0036720121279358864
+      "logit": -4.238269805908203,
+      "score": 0.014227206818759441
     },
     {
       "left": "DB08860",
       "right": "DB01172",
       "leftName": "Pitavastatin",
       "rightName": "Kanamycin",
-      "logit": -11.528623580932617,
-      "score": 9.844147825788241e-06
+      "logit": -10.193259239196777,
+      "score": 3.742032640730031e-05
     },
     {
       "left": "DB01024",
       "right": "DB00924",
       "leftName": "Mycophenolic acid",
       "rightName": "Cyclobenzaprine",
-      "logit": -1.4298601150512695,
-      "score": 0.19312047958374023
+      "logit": -3.025080442428589,
+      "score": 0.04630559682846069
     },
     {
       "left": "DB00945",
       "right": "DB06605",
       "leftName": "Acetylsalicylic acid",
       "rightName": "Apixaban",
-      "logit": -1.6886569261550903,
-      "score": 0.1559525579214096
+      "logit": -2.0816397666931152,
+      "score": 0.11089418828487396
     },
     {
       "left": "DB00543",
       "right": "DB01338",
       "leftName": "Amoxapine",
       "rightName": "Pipecuronium",
-      "logit": -36.7882194519043,
-      "score": 1.0545793789121024e-16
+      "logit": -22.248634338378906,
+      "score": 2.175408742033369e-10
     },
     {
       "left": "DB01076",
       "right": "DB00115",
       "leftName": "Atorvastatin",
       "rightName": "Cyanocobalamin",
-      "logit": -3.3457677364349365,
-      "score": 0.03403403237462044
+      "logit": -4.184200763702393,
+      "score": 0.015005773864686489
     }
   ]
 }

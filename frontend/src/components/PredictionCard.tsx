@@ -1,3 +1,4 @@
+import { adjustBaseRate } from '../model/calibration';
 import type { Evaluation, Prediction } from '../model/types';
 import { ScoreBar } from './ScoreBar';
 
@@ -7,6 +8,13 @@ interface PredictionCardProps {
 }
 
 export function PredictionCard({ prediction, evaluation }: PredictionCardProps): JSX.Element {
+  const adjusted = adjustBaseRate(
+    prediction.score,
+    evaluation.evaluation_base_rate,
+    evaluation.observed_base_rate,
+  );
+  const observedPercent = (evaluation.observed_base_rate * 100).toFixed(2);
+
   return (
     <article
       className="prediction"
@@ -28,6 +36,14 @@ export function PredictionCard({ prediction, evaluation }: PredictionCardProps):
         </p>
       ) : null}
 
+      <p className="prediction__baserate" data-testid="base-rate">
+        The model is trained against one sampled non-pair per pair, so this score
+        is a probability under 50% prevalence. Only {observedPercent}% of the{' '}
+        {evaluation.num_possible_pairs.toLocaleString()} possible pairs among these
+        drugs carry a label. At that rate this score corresponds to about{' '}
+        <strong data-testid="adjusted-score">{(adjusted * 100).toFixed(1)}%</strong>.
+      </p>
+
       <dl className="prediction__provenance">
         <dt>Model</dt>
         <dd>
@@ -40,6 +56,11 @@ export function PredictionCard({ prediction, evaluation }: PredictionCardProps):
         </dd>
         <dt>Held-out AUROC</dt>
         <dd data-testid="evaluation-auroc">{evaluation.test_auroc.toFixed(4)}</dd>
+        <dt>Calibration</dt>
+        <dd>
+          expected calibration error {evaluation.test_ece.toFixed(4)}, fitted temperature{' '}
+          {evaluation.fitted_temperature.toFixed(3)}
+        </dd>
         <dt>Labels</dt>
         <dd>
           {evaluation.label_source}; {Math.round(evaluation.label_agreement_with_drugbank * 1000) / 10}%

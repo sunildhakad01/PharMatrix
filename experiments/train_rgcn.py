@@ -168,7 +168,10 @@ def main() -> None:
                 )[: test_pairs.size(1)]
 
                 model = make_model(
-                    tensors, hidden_dim=args.hidden_dim, embedding_dim=args.embedding_dim
+                    tensors,
+                    hidden_dim=args.hidden_dim,
+                    embedding_dim=args.embedding_dim,
+                    seed=seed,
                 )
                 result = train(
                     model,

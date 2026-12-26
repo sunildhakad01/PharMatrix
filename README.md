@@ -55,6 +55,14 @@ Two results deserve emphasis over the headline number:
   near-initialisation model. The drug-disjoint figures above are not a trained
   model's performance, and the interface flags any prediction involving a drug
   outside the training set.
+- **A score is not a probability that a pair interacts.** Evaluation folds carry
+  one sampled negative per positive, so they sit at 50% prevalence, while only
+  **4.87%** of the 346,528 possible pairs among these drugs carry a label.
+  Correcting the prior, a score of 0.90 means roughly a one-in-three chance and
+  0.95 is close to a coin flip. The interface states this on every prediction.
+  The model is already well calibrated against the sampled distribution (ECE
+  0.0285, fitted temperature 1.099), so this is a property of the evaluation
+  design rather than a defect of the model.
 
 ## Research question
 

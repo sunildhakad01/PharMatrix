@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from math import comb
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ import torch
 
 from pharmatrix.data.drugcentral import load_interaction_labels
 from pharmatrix.data.hetionet import iter_compound_inchi, load_hetnet
+from pharmatrix.evaluation.calibration import calibration_report, fit_temperature
 from pharmatrix.evaluation.metrics import binary_metrics
 from pharmatrix.export.onnx import export_for_browser
 from pharmatrix.graph.hetero import build_graph, compound_feature_matrix, with_interaction_edges
@@ -31,6 +33,7 @@ from pharmatrix.sampling.splits import random_pair_split, sample_negatives_degre
 from pharmatrix.training.trainer import (
     TrainingConfig,
     build_graph_tensors,
+    enable_determinism,
     make_model,
     pairs_to_index,
     predict,
@@ -45,6 +48,9 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=150)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
+
+    # The artefact that ships must be reproducible from its seed alone.
+    enable_determinism()
 
     hetnet = load_hetnet(next(args.data_root.glob("**/hetionet-v1.0.json.bz2")))
     compounds = {node.identifier for node in hetnet.compounds()}
@@ -94,7 +100,7 @@ def main() -> None:
         [1.0] * len(split.validation) + [0.0] * len(validation_negatives.pairs)
     )[: validation_pairs.size(1)]
 
-    model = make_model(tensors, hidden_dim=64, embedding_dim=0)
+    model = make_model(tensors, hidden_dim=64, embedding_dim=0, seed=args.seed)
     result = train(
         model,
         tensors,
@@ -115,9 +121,27 @@ def main() -> None:
     test_truth = np.concatenate(
         [np.ones(len(split.test), dtype=int), np.zeros(len(test_negatives.pairs), dtype=int)]
     )[: test_pairs.size(1)]
-    test_metrics = binary_metrics(test_truth, predict(model, tensors, test_pairs))
+    test_scores = predict(model, tensors, test_pairs)
+    test_metrics = binary_metrics(test_truth, test_scores)
     print(
         f"held-out test AUROC {test_metrics.auroc:.4f}, AP {test_metrics.average_precision:.4f}"
+    )
+
+    # Calibration travels with the model so the interface can state what a score
+    # means. The evaluation folds are 1:1 by construction; real pairs are not.
+    validation_truth = np.concatenate(
+        [
+            np.ones(len(split.validation), dtype=int),
+            np.zeros(len(validation_negatives.pairs), dtype=int),
+        ]
+    )[: validation_pairs.size(1)]
+    scaler = fit_temperature(validation_truth, predict(model, tensors, validation_pairs))
+    test_calibration = calibration_report(test_truth, test_scores)
+    observed_rate = len(positives) / comb(len(drugs), 2)
+    print(
+        f"temperature {scaler.temperature:.3f}, test ECE "
+        f"{test_calibration.expected_calibration_error:.4f}, observed base rate "
+        f"{observed_rate:.4%} against 50% in evaluation"
     )
 
     # Embeddings for every compound in the graph, not only the labelled ones.
@@ -159,6 +183,11 @@ def main() -> None:
                 "num_training_positives": len(split.train),
                 "label_source": "DrugCentral class-level rules",
                 "label_agreement_with_drugbank": 0.405,
+                "test_ece": test_calibration.expected_calibration_error,
+                "fitted_temperature": scaler.temperature,
+                "evaluation_base_rate": 0.5,
+                "observed_base_rate": observed_rate,
+                "num_possible_pairs": comb(len(drugs), 2),
                 "drugs_in_training_set": sorted(trained_on),
                 "inductive_warning": (
                     "Drugs outside the training set receive embeddings but the drug-disjoint "

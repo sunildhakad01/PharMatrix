@@ -270,9 +270,41 @@ def predict(model: PharMatrixModel, tensors: GraphTensors, pairs: Tensor) -> np.
     return torch.sigmoid(logits).numpy()
 
 
+def enable_determinism(threads: int = 1) -> None:
+    """Make training reproducible run to run.
+
+    Seeding alone is not enough. The encoder accumulates messages with
+    ``index_add_``, whose summation order across threads is not fixed, so two
+    runs with identical seeds drifted apart in the last few decimal places and
+    produced exports differing at the fourth decimal of test AUROC.
+
+    Single-threaded deterministic mode costs nothing measurable here: one
+    relational layer's forward and backward pass takes 0.20s against 0.25s
+    multi-threaded, because the work is a handful of large matmuls rather than
+    many small ones. The shipped model is therefore exactly reproducible from
+    its seed.
+    """
+    torch.use_deterministic_algorithms(True)
+    torch.set_num_threads(threads)
+
+
 def make_model(
-    tensors: GraphTensors, *, hidden_dim: int = 64, embedding_dim: int = 32
+    tensors: GraphTensors,
+    *,
+    hidden_dim: int = 64,
+    embedding_dim: int = 32,
+    seed: int | None = None,
 ) -> PharMatrixModel:
+    """Build the model, seeding initialisation when asked.
+
+    The seed belongs here and not only in :func:`train`. Weights are created at
+    construction, so seeding inside the training loop comes too late: two runs
+    with the same configured seed start from different initialisations and end
+    at different test scores. That is how this acquired a seed, after an export
+    reproduced at AUROC 0.9433 where the previous one read 0.9526.
+    """
+    if seed is not None:
+        torch.manual_seed(seed)
     return PharMatrixModel(
         RGCNConfig(
             num_nodes=tensors.num_nodes,

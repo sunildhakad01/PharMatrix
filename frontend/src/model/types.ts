@@ -28,6 +28,14 @@ export interface Evaluation {
   readonly num_training_positives: number;
   readonly label_source: string;
   readonly label_agreement_with_drugbank: number;
+  readonly test_ece: number;
+  readonly fitted_temperature: number;
+  /** Positive rate of the evaluation folds: 0.5, one sampled negative each. */
+  readonly evaluation_base_rate: number;
+  /** Rate at which possible pairs among these drugs carry a label. */
+  readonly observed_base_rate: number;
+  readonly num_possible_pairs: number;
+  readonly base_rate_note: string;
   readonly drugs_in_training_set: readonly string[];
   readonly inductive_warning: string;
 }

@@ -59,3 +59,36 @@ test('the published AUROC comes from the exported evaluation file', async ({ pag
   await page.goto('./');
   await expect(page.getByTestId('model-status')).toContainText(evaluation.test_auroc.toFixed(4));
 });
+
+test('a prediction states what the score means at the real base rate', async ({ page }) => {
+  const response = await page.request.get('./model/evaluation.json');
+  const evaluation = (await response.json()) as {
+    observed_base_rate: number;
+    evaluation_base_rate: number;
+  };
+  // The whole point of showing this: the two rates must actually differ.
+  expect(evaluation.evaluation_base_rate).toBeGreaterThan(evaluation.observed_base_rate * 5);
+
+  await page.goto('./');
+  await expect(page.getByTestId('model-status')).toBeVisible();
+
+  const first = await page.locator('[data-testid="left-drug"] option').first().getAttribute('value');
+  const second = await page
+    .locator('[data-testid="right-drug"] option')
+    .nth(1)
+    .getAttribute('value');
+  await page.getByTestId('left-drug').selectOption(first!);
+  await page.getByTestId('right-drug').selectOption(second!);
+  await page.getByTestId('predict').click();
+
+  await expect(page.getByTestId('prediction')).toBeVisible();
+  await expect(page.getByTestId('base-rate')).toContainText('50% prevalence');
+
+  // The adjusted figure must be strictly lower than the raw score, since the
+  // real rate is far below the evaluation rate. If it were ever higher, the
+  // correction would be applied the wrong way round.
+  const raw = Number(await page.getByTestId('score-value').first().innerText());
+  const adjustedText = await page.getByTestId('adjusted-score').innerText();
+  const adjusted = Number(adjustedText.replace('%', '')) / 100;
+  expect(adjusted).toBeLessThan(raw);
+});

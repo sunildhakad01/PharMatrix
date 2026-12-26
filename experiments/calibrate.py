@@ -117,7 +117,7 @@ def main() -> None:
             ]
         )[: test_pairs.size(1)]
 
-        model = make_model(tensors, hidden_dim=64, embedding_dim=0)
+        model = make_model(tensors, hidden_dim=64, embedding_dim=0, seed=seed)
         train(
             model,
             tensors,

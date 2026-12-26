@@ -244,3 +244,17 @@ button:disabled {
   font-size: 0.85rem;
   padding-top: 1rem;
 }
+
+.prediction__baserate {
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.9rem;
+}
+
+.prediction__baserate strong {
+  color: var(--ink);
+}
