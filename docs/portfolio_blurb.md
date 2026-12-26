@@ -80,3 +80,47 @@ chance. That is almost always a bug, and it was: every positive touched a
 held-out drug by construction, while negatives drawn from the whole population
 did so only 33.7% of the time, so the classes differed by held-out membership
 rather than by interaction.
+
+---
+
+## Repository metadata
+
+GitHub's description, website link and topics drive how the repository appears
+in search and on a profile, and they are not stored in the repository — they are
+settings. Run this once, from anywhere you are signed in to `gh`:
+
+```bash
+gh api repos/sunildhakad01/PharMatrix -X PATCH \
+  -f description="Graph neural network for drug-drug interaction prediction over a biomedical knowledge graph, running entirely in the browser. No server, no database." \
+  -f homepage="https://sunildhakad01.github.io/PharMatrix/"
+
+gh api repos/sunildhakad01/PharMatrix/topics -X PUT \
+  -f names[]=drug-drug-interaction \
+  -f names[]=knowledge-graph \
+  -f names[]=graph-neural-network \
+  -f names[]=link-prediction \
+  -f names[]=bioinformatics \
+  -f names[]=computational-biology \
+  -f names[]=biomedical-informatics \
+  -f names[]=drug-discovery \
+  -f names[]=pharmacovigilance \
+  -f names[]=hetionet \
+  -f names[]=pytorch \
+  -f names[]=onnx \
+  -f names[]=onnxruntime-web \
+  -f names[]=webassembly \
+  -f names[]=rdkit \
+  -f names[]=machine-learning \
+  -f names[]=react \
+  -f names[]=typescript \
+  -f names[]=github-pages \
+  -f names[]=reproducible-research
+```
+
+Or in the browser: open the repository, click the gear beside **About**, and
+paste the description, the site URL and the topics there.
+
+Twenty topics is GitHub's maximum. They are ordered so the distinctive ones come
+first: `drug-drug-interaction`, `knowledge-graph` and `graph-neural-network` are
+what someone looking for this kind of work actually searches for, while
+`machine-learning` alone is too crowded to surface anything.
