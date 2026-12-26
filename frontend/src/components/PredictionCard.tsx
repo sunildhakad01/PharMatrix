@@ -69,8 +69,10 @@ export function PredictionCard({ prediction, evaluation }: PredictionCardProps):
       </dl>
 
       <p className="prediction__note">
-        The score is the decoder output after a sigmoid. It is not a calibrated probability and it
-        predicts a class-level rule, not a verified clinical interaction.
+        The score is the decoder output after a sigmoid. It is well calibrated against the
+        sampled distribution it was measured on, which is not the same as a probability that
+        this pair interacts — see the note above. It predicts a DrugCentral class-level rule,
+        not a verified clinical interaction.
       </p>
     </article>
   );
