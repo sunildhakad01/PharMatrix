@@ -7,6 +7,8 @@ import { ScoreBar } from './components/ScoreBar';
 import type { Artifacts } from './model/artifacts';
 import { loadArtifacts } from './model/artifacts';
 import { InferenceEngine } from './model/engine';
+import type { EvidenceTable } from './model/evidence';
+import { loadEvidence } from './model/evidence';
 import type { Drug, Prediction } from './model/types';
 
 const MODEL_BASE = `${import.meta.env.BASE_URL}model/`;
@@ -20,6 +22,7 @@ export function App(): JSX.Element {
   const [ranked, setRanked] = useState<readonly Prediction[] | null>(null);
   const [busy, setBusy] = useState(false);
   const engineRef = useRef<InferenceEngine | null>(null);
+  const [evidence, setEvidence] = useState<EvidenceTable | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,6 +33,12 @@ export function App(): JSX.Element {
           type: 'module',
         });
         engineRef.current = new InferenceEngine(worker, loaded, `${MODEL_BASE}decoder.onnx`);
+        // Evidence is supplementary: a failure here must not stop scoring, so
+        // it is loaded separately and its error is swallowed rather than
+        // surfaced as a model fault.
+        loadEvidence(MODEL_BASE, loaded.drugs.order, controller.signal)
+          .then(setEvidence)
+          .catch(() => setEvidence(null));
       })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
@@ -145,7 +154,12 @@ export function App(): JSX.Element {
           </div>
 
           {prediction ? (
-            <PredictionCard prediction={prediction} evaluation={artifacts.evaluation} />
+            <PredictionCard
+              prediction={prediction}
+              evaluation={artifacts.evaluation}
+              shared={evidence?.shared(prediction.left.id, prediction.right.id) ?? null}
+              correlation={evidence?.spearmanVsModel ?? null}
+            />
           ) : null}
 
           {ranked ? (

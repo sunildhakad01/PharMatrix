@@ -1,13 +1,24 @@
 import { adjustBaseRate } from '../model/calibration';
+import type { SharedNeighbour } from '../model/evidence';
 import type { Evaluation, Prediction } from '../model/types';
+import { EvidencePanel } from './EvidencePanel';
 import { ScoreBar } from './ScoreBar';
 
 interface PredictionCardProps {
   readonly prediction: Prediction;
   readonly evaluation: Evaluation;
+  /** Null while the evidence tables are loading, or if they failed to load. */
+  readonly shared: readonly SharedNeighbour[] | null;
+  /** Spearman of evidence weight against model score; null if unmeasured. */
+  readonly correlation: number | null;
 }
 
-export function PredictionCard({ prediction, evaluation }: PredictionCardProps): JSX.Element {
+export function PredictionCard({
+  prediction,
+  evaluation,
+  shared,
+  correlation,
+}: PredictionCardProps): JSX.Element {
   const adjusted = adjustBaseRate(
     prediction.score,
     evaluation.evaluation_base_rate,
@@ -43,6 +54,10 @@ export function PredictionCard({ prediction, evaluation }: PredictionCardProps):
         drugs carry a label. At that rate this score corresponds to about{' '}
         <strong data-testid="adjusted-score">{(adjusted * 100).toFixed(1)}%</strong>.
       </p>
+
+      {shared && correlation !== null ? (
+        <EvidencePanel shared={shared} correlation={correlation} />
+      ) : null}
 
       <dl className="prediction__provenance">
         <dt>Model</dt>

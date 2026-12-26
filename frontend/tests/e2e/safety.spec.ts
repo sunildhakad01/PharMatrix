@@ -92,3 +92,28 @@ test('a prediction states what the score means at the real base rate', async ({ 
   const adjusted = Number(adjustedText.replace('%', '')) / 100;
   expect(adjusted).toBeLessThan(raw);
 });
+
+test('graph evidence is never presented as the reason for the score', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('model-status').waitFor({ timeout: 60_000 });
+
+  await page.getByTestId('left-drug-search').fill('DB00945');
+  await page.getByTestId('left-drug').selectOption('DB00945');
+  await page.getByTestId('right-drug-search').fill('DB06605');
+  await page.getByTestId('right-drug').selectOption('DB06605');
+  await page.getByTestId('predict').click();
+  await page.locator('[data-pair="DB00945|DB06605"]').waitFor({ timeout: 60_000 });
+
+  const caveat = page.getByTestId('evidence-caveat');
+  await expect(caveat).toBeVisible();
+
+  // The measured correlation is 0.076. The panel must state that the evidence
+  // does not account for the score, and must not claim causation.
+  const text = (await caveat.innerText()).toLowerCase();
+  expect(text).toContain('not why');
+  expect(text).not.toContain('because');
+  expect(text).not.toMatch(/explains the (score|prediction)/);
+
+  // The stated correlation comes from the exported audit, not from the page.
+  expect(text).toMatch(/0\.\d{3}/);
+});

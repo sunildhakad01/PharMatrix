@@ -258,3 +258,48 @@ button:disabled {
 .prediction__baserate strong {
   color: var(--ink);
 }
+
+.evidence {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  background: #f7f9f8;
+  border-radius: 6px;
+}
+
+.evidence__heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.evidence__caveat,
+.evidence__empty {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: #4a5551;
+}
+
+.evidence__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidence__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.25rem 0;
+  border-top: 1px solid #e3e8e6;
+  font-size: 0.88rem;
+}
+
+.evidence__name {
+  font-weight: 600;
+}
+
+.evidence__kind,
+.evidence__degree {
+  color: #6b7571;
+  font-size: 0.8rem;
+}

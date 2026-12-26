@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import itertools
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from pharmatrix.explain.evidence import UNINFORMATIVE_RELATIONS, EvidenceIndex
+from pharmatrix.explain.export import export_evidence
 from pharmatrix.graph.hetero import HeteroGraph, Relation
 
 
@@ -17,15 +22,16 @@ def _graph() -> HeteroGraph:
     """
     graph = HeteroGraph()
     graph.identifiers_by_kind["Compound"] = ["A", "B", "C", "D", "E"]
-    graph.identifiers_by_kind["Gene"] = ["G0", "G1", "G2"]
+    # G3 belongs to D alone: no pair can share it, so the export must drop it.
+    graph.identifiers_by_kind["Gene"] = ["G0", "G1", "G2", "G3"]
     graph.identifiers_by_kind["Side Effect"] = ["S0"]
     for kind, names in graph.identifiers_by_kind.items():
         graph.index_by_kind[kind] = {n: i for i, n in enumerate(names)}
 
     binds = np.array(
         [
-            [0, 1, 0, 2, 0, 1, 2, 3],  # compounds
-            [0, 0, 2, 2, 1, 1, 1, 1],  # genes
+            [0, 1, 0, 2, 0, 1, 2, 3, 3],  # compounds
+            [0, 0, 2, 2, 1, 1, 1, 1, 3],  # genes
         ]
     )
     graph.relations["Compound - binds - Gene"] = Relation(
@@ -131,3 +137,44 @@ def test_total_weights_matches_per_pair_evidence() -> None:
     bulk = index.total_weights(pairs)
     assert bulk[0] == pytest.approx(index.evidence("A", "B").total_weight)
     assert bulk[1] == 0.0
+
+
+def test_exported_neighbour_ids_ascend_within_each_drug(tmp_path: Path) -> None:
+    """The browser intersects two drugs with a two-pointer merge.
+
+    That merge is only correct if each drug's neighbour ids ascend. The
+    invariant lives in Python but is relied on in TypeScript, so it is pinned
+    here rather than left to the export happening to sort.
+    """
+    index = EvidenceIndex(_graph())
+    result = export_evidence(index, ["A", "B", "C", "D", "E"], tmp_path, min_shared=1)
+    raw = result.blob.read_bytes()
+    drugs = result.num_drugs
+    offsets = np.frombuffer(raw, dtype="<u4", count=drugs + 1)
+    neighbours = np.frombuffer(
+        raw, dtype="<u4", count=result.num_entries, offset=(drugs + 1) * 4
+    )
+    for start, end in itertools.pairwise(offsets):
+        slice_ = neighbours[int(start) : int(end)]
+        assert list(slice_) == sorted(slice_)
+
+
+def test_export_drops_neighbours_no_two_drugs_share(tmp_path: Path) -> None:
+    """Lossless for pair queries, and it removes most of the real table."""
+    index = EvidenceIndex(_graph())
+    everything = export_evidence(
+        index, ["A", "B", "C", "D", "E"], tmp_path / "all", min_shared=1
+    )
+    shared_only = export_evidence(index, ["A", "B", "C", "D", "E"], tmp_path / "pairs")
+    assert shared_only.num_neighbours < everything.num_neighbours
+    # S0 belongs to A and B, so it must survive the filter.
+    header = json.loads(shared_only.header.read_text())
+    assert any(n["name"] == "S0" for n in header["neighbours"])
+
+
+def test_export_header_counts_match_the_blob(tmp_path: Path) -> None:
+    index = EvidenceIndex(_graph())
+    result = export_evidence(index, ["A", "B", "C", "D", "E"], tmp_path)
+    header = json.loads(result.header.read_text())
+    expected = (header["num_drugs"] + 1) * 4 + header["num_entries"] * 5
+    assert result.blob_bytes == expected

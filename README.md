@@ -32,7 +32,7 @@ There are no placeholder metrics here by design.
 | GitHub Pages deployment | Done |
 | Calibration | Done — see [docs/calibration_findings.md](docs/calibration_findings.md) |
 | Literature review | Done — see [docs/research_and_literature_review.md](docs/research_and_literature_review.md) |
-| Explainability | Not started |
+| Explainability | Done — see [docs/explainability_findings.md](docs/explainability_findings.md) |
 | Technical report | Not started |
 
 ### Measured results
