@@ -52,3 +52,23 @@ def test_the_report_states_its_limitations() -> None:
 def test_missing_results_fail_loudly(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="run its experiment first"):
         Sources.load(tmp_path, tmp_path)
+
+
+@pytest.mark.skipif(not REPORT.exists(), reason="report not built")
+def test_the_report_credits_the_authors_from_the_citation_file() -> None:
+    """Attribution is generated, not typed into the document.
+
+    The generator line was once overwritten by hand to credit an author. The
+    next build reverted it and CI went red, which is the guard working but not
+    a good answer: the byline now comes from CITATION.cff, so editing that file
+    changes the report and nothing has to be edited by hand.
+    """
+    import yaml
+
+    citation = yaml.safe_load((ROOT / "CITATION.cff").read_text())
+    text = REPORT.read_text()
+    for author in citation["authors"]:
+        full = f"{author['given-names']} {author['family-names']}"
+        assert full in text, f"the report does not credit {full}"
+    # And the provenance note must survive alongside the credit.
+    assert "scripts/build_report.py" in text
