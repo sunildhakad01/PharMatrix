@@ -1,0 +1,11 @@
+{
+  "num_pairs": 3372,
+  "pairs_with_any_evidence": 3126,
+  "fraction_with_evidence": 0.9270462633451957,
+  "spearman_evidence_vs_model": 0.076079817374096,
+  "spearman_p_value": 9.74994610646564e-06,
+  "evidence_weight_auroc": 0.5349755997686622,
+  "model_auroc": 0.9512273288219641,
+  "spearman_where_evidence_exists": 0.04387080256767482,
+  "evidence_weight_auroc_where_evidence_exists": 0.5220696983097485
+}
